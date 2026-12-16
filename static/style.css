@@ -1,0 +1,62 @@
+:root{--paper:white;--ink:#172622;--dim:#53645f;--bg:#f1f4ef;--lime:#d0fa75;--line:#dfe6df}
+[data-bs-theme=dark]{--paper:#20312e;--ink:#f5f9f7;--dim:#bbccc6;--bg:#101b19;--line:#364b45}
+body.container{max-width:1080px;color:var(--ink);background:var(--bg);font:15px/1.5 system-ui}
+a,button{color:inherit;text-decoration:none;font-weight:600}
+button{background:none;border:0}
+header,nav,.filters,.actions,.subject,.stats{display:flex;align-items:center;gap:18px}
+header{padding:23px 0}
+.brand{font-weight:950;font-size:24px;letter-spacing:-1px}
+.brand i{background:var(--lime);color:#142823;padding:1px 12px 3px 8px;border-radius:12px;letter-spacing:-3px}
+nav{margin:auto;gap:30px;color:var(--dim)}
+nav a.on,nav a:hover{color:var(--ink);box-shadow:0 3px #93c83c}
+#theme,.heart{font-size:24px;line-height:38px;width:40px;border-radius:50%;background:var(--paper)}
+.btn{border-radius:12px;padding:10px 18px;font-size:14px;font-weight:650}
+.btn-dark{background:var(--ink);color:var(--paper);border-color:transparent}
+.btn-dark:hover,.date:hover,.active{background:var(--lime)!important;color:#162722!important;border-color:transparent}
+.hero{background:#103e35;color:white;padding:40px;border-radius:28px;position:relative;overflow:hidden;isolation:isolate;overflow-wrap:anywhere}
+.track{position:absolute;right:6%;top:-105px;width:230px;height:460px;transform:rotate(39deg);border:15px solid var(--lime);border-radius:160px;box-shadow:0 0 0 12px #103e35,0 0 0 26px #a6df70,0 0 0 38px #103e35,0 0 0 52px #6bb981,0 0 0 64px #103e35,0 0 0 78px #45987b;z-index:-1}
+small{color:var(--lime);letter-spacing:2px;font-weight:700;font-size:11px}
+h1{font-weight:800;letter-spacing:-.045em}
+.hero h1{font-size:clamp(32px,5vw,56px);margin:12px 0}
+.days,.team{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:22px 0}
+.date,article,.stats,.auth,.empty{background:var(--paper);border-radius:18px}
+.date{padding:12px;text-align:center;font-size:13px;color:var(--dim)}
+.date b{display:block;color:var(--ink);font-size:18px}
+.active b,.date:hover b{color:#162722}
+.filters,.stats{flex-wrap:wrap;margin:22px 0}
+.filters select{width:auto;border:0;border-radius:12px;background-color:var(--paper);font-size:14px}
+input{accent-color:#558526}
+#count,.stats a{margin-left:auto}
+.lesson{display:grid;grid-template-columns:1fr 1.75fr 1.2fr 220px;align-items:center;padding:22px 26px 15px;gap:14px;margin:12px 0;color:var(--dim);font-size:14px}
+strong{display:block;font-size:21px;color:var(--ink)}
+.avatar{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--accent);font-weight:800;color:#22302c}
+.c1{--accent:#ded6ff}.c2{--accent:#ffd5b9}.c3{--accent:#c5efff}.c4{--accent:#cef1bf}
+.meter{background:var(--line);max-width:135px;height:5px;margin:6px 0;border-radius:6px}
+.meter div{background:#73b34f;height:100%;border-radius:6px}
+.actions{gap:8px;justify-content:end}
+.actions form{flex:1}
+.heart[aria-pressed=true]{color:#ea526e}
+details{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+summary{font-weight:600}
+details[open] summary{margin-bottom:8px}
+.team{grid-template-columns:1fr 1fr;gap:18px}
+.coach,.empty,.stats{padding:25px}
+.coach h2{font-weight:750;font-size:24px;margin-top:16px}
+.coach p{margin:14px 0;color:var(--dim)}
+.stats b{font-size:22px;margin-left:5px}
+.auth{max-width:420px}
+footer{padding:28px 0;color:var(--dim);font-size:13px}
+@media(max-width:900px){
+.track{right:-95px;opacity:.45}
+.lesson{grid-template-columns:1fr 1.5fr 1fr 170px;padding:16px}
+.subject{gap:8px}.actions .btn{padding:9px}.days{overflow:auto;grid-template-columns:repeat(8,minmax(85px,1fr))}}
+@media(max-width:760px){
+header{flex-wrap:wrap;gap:10px;padding:14px 0}
+nav{order:4;width:100%;justify-content:space-around;gap:5px;font-size:14px;padding:6px 0}
+.brand{margin-right:auto;font-size:20px}.track{opacity:.13}
+.hero{padding:24px 18px;font-size:14px}.team{grid-template-columns:1fr}
+.lesson{grid-template-columns:38% 1fr;gap:12px 8px;font-size:12px;padding:15px 12px}
+.avatar{height:35px;width:35px}.subject{gap:6px}
+strong{font-size:17px}.actions{gap:2px}.actions .btn{font-size:12px;padding:10px 4px}
+.heart{width:30px;padding:0}.filters{gap:10px;font-size:13px}.stats a{margin:0}
+}

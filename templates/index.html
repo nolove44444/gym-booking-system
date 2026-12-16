@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пульс · Спортзал</title>
+<link rel="stylesheet" href="/static/bootstrap.min.css">
+<link rel="stylesheet" href="/static/style.css">
+{% macro token() %}<input type="hidden" name="token" value="{{ session.token }}">{% endmacro %}
+<meta name="csrf" content="{{ session.token }}">
+<script>document.documentElement.dataset.bsTheme=localStorage.pulseTheme||'light'</script>
+<script defer src="/static/ui.js"></script>
+<body class="container">
+<header>
+<a class="brand" href="/"><i>///</i> ПУЛЬС</a>
+<nav><a class="{{ 'on' if request.path=='/' }}" href="/">Расписание</a>
+<a class="{{ 'on' if team }}" href="/team">Тренеры</a>
+{% if g.name %}<a class="{{ 'on' if mine }}" href="/mine">Мои записи</a>{% endif %}</nav>
+<button id="theme" aria-label="Сменить тему" title="Сменить тему">◐</button>
+{% if g.name %}<form method="post" action="/logout">{{ token() }}<button class="btn btn-dark">Выйти</button></form>
+{% else %}<a class="btn btn-dark" href="/login">Войти</a>{% endif %}
+</header>
+<main>
+{% for msg in get_flashed_messages() %}<div role="status" class="alert alert-info">{{ msg }}</div>{% endfor %}
+{% if mode %}
+{% set reg = mode=='register' %}
+<form method="post" class="auth rounded-4 p-4 mx-auto mt-5">
+{{ token() }}
+<h1>{{ 'Регистрация' if reg else 'Вход' }}</h1>
+<label class="w-100 my-3">Логин<input class="form-control mt-1" name="name" required minlength="3" maxlength="30" placeholder="От 3 символов"></label>
+<label class="w-100">Пароль<input class="form-control mt-1" type="password" name="password" required minlength="6" maxlength="128" placeholder="От 6 символов"></label>
+<button class="btn btn-dark w-100 my-4">{{ 'Создать аккаунт' if reg else 'Войти' }}</button>
+<a href="{{ '/login' if reg else '/register' }}">{{ 'Уже есть аккаунт? Войти' if reg else 'Зарегистрироваться' }}</a>
+</form>
+{% else %}
+<section class="hero">
+<div class="track" aria-hidden="true"></div>
+<small>● &nbsp; ПУЛЬС &nbsp; / &nbsp; ФИТНЕС-КЛУБ</small>
+<h1>{{ 'Наши тренеры' if team else 'Мои записи' if mine else 'Расписание' }}</h1>
+{% if team %}Выбери направление и познакомься с командой.
+{% elif upcoming %}
+<a href="/mine">Ближайшая тренировка &nbsp; · &nbsp; {{ upcoming[0].title }} &nbsp; {{ upcoming[0].start[8:10] }}.{{ upcoming[0].start[5:7] }} в {{ upcoming[0].start[11:] }} ↗</a>
+{% elif g.name %}Привет, {{ g.name }}! Выбери тренировку на этой неделе.
+{% else %}Групповые тренировки &nbsp; / &nbsp; 60 минут &nbsp; / &nbsp; 4 направления{% endif %}
+</section>
+{% if team %}
+<div class="team">
+{% for title,s in sports.items() %}
+<article class="coach c{{ loop.index }}">
+<div class="avatar">{{ s[4] }}</div>
+<h2>{{ s[0] }}</h2><b>{{ title }} · {{ s[2] }}</b>
+<p>{{ s[3] }}</p>
+<a class="btn btn-dark" href="/?day={{ g.days[1] }}&sport={{ title }}">Расписание на завтра ↗</a>
+</article>
+{% endfor %}</div>
+{% else %}
+{% if not mine %}
+<div class="days">
+{% for d in g.days %}
+<a class="date {{ 'active' if day==d|string }}" href="/?day={{ d }}">{{ 'Сегодня' if loop.first else 'Пн Вт Ср Чт Пт Сб Вс'.split()[d.weekday()] }}<b>{{ d.strftime('%d.%m') }}</b></a>
+{% endfor %}</div>
+{% else %}
+<div class="stats"><span>Запланировано занятий <b>{{ rows|length }}</b></span><span>Всего минут <b>{{ rows|length*60 }}</b></span><a href="/">К расписанию ↗</a></div>
+{% endif %}
+{% if rows %}
+<div class="filters">
+<select id="sport" aria-label="Направление" class="form-select">
+<option value="">Все направления</option>
+{% for title in sports %}<option {{ 'selected' if request.args.get('sport')==title }}>{{ title }}</option>{% endfor %}
+</select>
+{% if not mine %}<label><input type="checkbox" id="free"> Есть места</label>{% endif %}
+{% if g.name %}<label><input type="checkbox" id="fav"> Избранное</label>{% endif %}
+<span id="count"></span></div>
+{% endif %}
+{% for r in rows %}
+{% set s=sports[r.title] %}
+<article class="lesson c{{ (sports.keys()|list).index(r.title)+1 }}" data-sport="{{ r.title }}" data-free="{{ r.free }}" data-saved="{{ 1 if r.title in saved else 0 }}">
+<div class="time"><strong>{{ r.start[11:] }}</strong>{{ r.start[8:10] }}.{{ r.start[5:7] }} · 60 мин</div>
+<div class="subject"><span class="avatar">{{ s[4] }}</span><div><strong>{{ r.title }}</strong>{{ r.coach }}</div></div>
+<div class="places">{{ 'Вы записаны' if r.booked else s[1]+' нагрузка' }}
+<div class="meter"><div style="width:{{ 100*r.free/r.capacity }}%"></div></div>
+Свободно {{ r.free }} из {{ r.capacity }}</div>
+<div class="actions">
+{% if g.name %}
+<button class="heart" title="Избранное направление" aria-label="Избранное направление {{ r.title }}" data-key="{{ r.id }}">♡</button>
+<form method="post" action="/{{ 'cancel' if r.booked else 'book' }}/{{ r.id }}">
+{{ token() }}{% if mine %}<input type="hidden" name="mine" value="1">{% endif %}
+<button class="btn w-100 {{ 'btn-outline-danger' if r.booked else 'btn-dark' }}" {{ 'disabled' if not r.booked and not r.free }}>{{ 'Отменить запись' if r.booked else 'Записаться' if r.free else 'Мест нет' }}</button></form>
+{% else %}<a class="btn btn-dark" href="/login">Войти для записи</a>{% endif %}
+</div>
+<details><summary>О тренировке</summary><b>{{ s[2] }}</b> · {{ s[3] }}</details>
+</article>
+{% else %}
+<p class="empty">{{ 'У вас пока нет записей.' if mine else 'На сегодня занятия закончились.' }}
+<a href="/?day={{ g.days[1] }}">Посмотреть расписание на завтра ↗</a></p>
+{% endfor %}
+<p id="empty" class="empty" hidden>Нет подходящих занятий. <button id="reset">Сбросить фильтры</button></p>
+{% endif %}{% endif %}
+</main><footer>ПУЛЬС &nbsp; / &nbsp; Фитнес-клуб</footer></body></html>
